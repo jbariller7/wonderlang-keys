@@ -400,58 +400,17 @@ async function appendPreorderToSheet({ sheetTab, email, sessionId, paymentLinkId
 
 // --- Find/assign key in a tab
 async function findAndAssignKey({ sheetTab, email, sessionId, paymentLinkId }) {
-  console.log('sheets: reading tab', sheetTab);
-  const sheets = await getSheets();
-  const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: GOOGLE_SHEETS_ID,
-    range: `${sheetTab}!A2:F`
-  });
-  const rows = res.data.values || [];
-  console.log('sheets: rows read', rows.length);
-
-  // Idempotency: if session already recorded, reuse its key
-  for (let i = 0; i < rows.length; i++) {
-    const existingSession = rows[i][3];
-    if (existingSession === sessionId) {
-      const k = rows[i][0];
-      console.log('sheets: already assigned; returning existing key', {
-        row: i + 2,
-        key: k
-      });
-      return { key: k };
-    }
-  }
-
-  // First free row (key present, email empty)
-  let rowIndex = -1;
-  let key = null;
-  for (let i = 0; i < rows.length; i++) {
-    const k = rows[i][0];
-    const assignedEmail = rows[i][1];
-    if (k && (!assignedEmail || assignedEmail === '')) {
-      rowIndex = i;
-      key = k;
-      break;
-    }
-  }
-  if (!key) {
-    console.warn('sheets: NO FREE KEY in tab', sheetTab);
-    return { key: null };
-  }
-
-  const when = new Date().toISOString();
-  const targetRow = 2 + rowIndex;
-  const updateRange = `${sheetTab}!B${targetRow}:E${targetRow}`;
-  const values = [[email, when, sessionId, paymentLinkId || '']];
-  console.log('sheets: assigning key', { key, row: targetRow, updateRange });
-
-  await sheets.spreadsheets.values.update({
-    spreadsheetId: GOOGLE_SHEETS_ID,
-    range: updateRange,
-    valueInputOption: 'RAW',
-    requestBody: { values }
-  });
-  return { key };
+  // One shared allocator serializes website and administrator assignments.
+  // Never fall back to an unlocked Sheets write if this request fails.
+  const body=JSON.stringify({sheetTab,email,sessionId,paymentLinkId:paymentLinkId||''});
+  const timestamp=String(Math.floor(Date.now()/1000));
+  const signature=crypto.createHmac('sha256',STRIPE_WEBHOOK_SECRET).update(`wl-sheet-allocation-v1:${timestamp}:${body}`).digest('hex');
+  const response=await fetch('https://wonderlang.app/.netlify/functions/allocate-sheet-key',{
+    method:'POST',headers:{'Content-Type':'application/json','x-wl-time':timestamp,'x-wl-signature':signature},body,signal:AbortSignal.timeout(65000)
+  });
+  if(!response.ok)throw new Error(`Shared key allocation should retry (${response.status})`);
+  const result=await response.json();if(!result.key)throw new Error('Shared allocator returned no key');
+  return {key:result.key};
 }
 
 // --- MailerLite helpers
