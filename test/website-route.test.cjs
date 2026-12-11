@@ -12,6 +12,12 @@ test('all desktop offers reach their correct inventory',()=>{
 test('mobile orders never receive PC keys',()=>{
  for(const offer of ['mobile_monthly','mobile_permanent'])assert.deepEqual(websiteRoute(session(offer)),{mobileOnly:true});
 });
+test('Arabic and Russian use their own Steam edition and the Polyglot itch.io edition',()=>{
+ for(const [language,product] of [['arabic','Arabic'],['russian','Russian']]){
+  assert.deepEqual(websiteRoute(session('single','steam',language)),{product,playMode:'STEAM'});
+  assert.deepEqual(websiteRoute(session('single','direct',language)),{product:'POLY_ITCH',playMode:'DIRECT'});
+ }
+});
 test('invalid new orders are not routed to a fallback product',()=>{
  assert.throws(()=>websiteRoute(session('unknown')));
  assert.throws(()=>websiteRoute(session('premium','unknown')));

@@ -103,7 +103,9 @@ JA: 'Japanese',
   POLY_STEAM: 'POLY_STEAM',
   POLY_ITCH: 'POLY_ITCH',
   ZH: 'Mandarin',
-  EN: 'English'
+  EN: 'English',
+  AR: 'Arabic',
+  RU: 'Russian'
 };
 // Play mode
 const PLAY_MODE = {
@@ -129,7 +131,9 @@ const LANGUAGE_VALUE_TO_PRODUCT = {
   [normalizeLangString('Korean')]: PRODUCT.KO,
   [normalizeLangString('Japanese')]: PRODUCT.JA,
   [normalizeLangString('Mandarin Chinese')]: PRODUCT.ZH,
- [normalizeLangString('English')]: PRODUCT.EN
+ [normalizeLangString('English')]: PRODUCT.EN,
+  [normalizeLangString('Arabic')]: PRODUCT.AR,
+  [normalizeLangString('Russian')]: PRODUCT.RU
 };
 
 const SHEET_TAB_BY_PRODUCT = {
@@ -143,7 +147,9 @@ const SHEET_TAB_BY_PRODUCT = {
   [PRODUCT.POLY_STEAM]: 'Polyglot Steam',
   [PRODUCT.POLY_ITCH]: 'Polyglot Itch',
   [PRODUCT.ZH]: 'Mandarin Steam',
-  [PRODUCT.EN]: 'English Steam'
+  [PRODUCT.EN]: 'English Steam',
+  [PRODUCT.AR]: 'Arabic Steam',
+  [PRODUCT.RU]: 'Russian Steam'
 };
 
 const inSet = (arr, id) => Array.isArray(arr) && arr.includes(id);
@@ -169,6 +175,8 @@ function productFromLanguageValue(value) {
   if (key.includes('japanese')) return PRODUCT.JA;
   if (key.includes('mandarin') || key.includes('chinese')) return PRODUCT.ZH;
   if (key.includes('english') ) return PRODUCT.EN;
+  if (key.includes('arabic')) return PRODUCT.AR;
+  if (key.includes('russian')) return PRODUCT.RU;
 
   return null;
 }
@@ -443,6 +451,8 @@ function groupsForProduct(product, playMode) {
     case PRODUCT.JA:
     case PRODUCT.ZH:
     case PRODUCT.EN:
+    case PRODUCT.AR:
+    case PRODUCT.RU:
     case PRODUCT.POLY_STEAM:
       return common.concat(steamGroups);
    
