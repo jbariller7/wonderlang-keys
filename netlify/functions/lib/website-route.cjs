@@ -7,7 +7,7 @@ function websiteRoute(session){
  if(m.wl_checkout_flow!=='website-session-v1')return undefined;
  if(!session.livemode)throw new Error('Website order must be a live Stripe checkout.');
  if(['mobile_monthly','mobile_permanent'].includes(m.wl_website_offer))return {mobileOnly:true};
- if(!['single','polyglot','premium'].includes(m.wl_website_offer))throw new Error('Unknown website offer.');
+ if(!['single','polyglot','adventurer','premium'].includes(m.wl_website_offer))throw new Error('Unknown website offer.');
  if(!['steam','direct'].includes(m.wl_desktop_delivery))throw new Error('Missing website delivery choice.');
  if(m.wl_website_offer==='single'&&!Object.hasOwn(languages,m.wl_learning_language))throw new Error('Missing website learning language.');
  const playMode=m.wl_desktop_delivery==='steam'?'STEAM':'DIRECT';

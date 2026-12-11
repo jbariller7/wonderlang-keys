@@ -6,8 +6,8 @@ test('old payment links keep their existing router',()=>assert.equal(websiteRout
 test('all desktop offers reach their correct inventory',()=>{
  assert.deepEqual(websiteRoute(session('single')),{product:'French',playMode:'STEAM'});
  assert.deepEqual(websiteRoute(session('single','steam','mandarin')),{product:'Mandarin',playMode:'STEAM'});
- for(const offer of ['single','polyglot','premium'])assert.deepEqual(websiteRoute(session(offer,'direct')),{product:'POLY_ITCH',playMode:'DIRECT'});
- for(const offer of ['polyglot','premium'])assert.deepEqual(websiteRoute(session(offer)),{product:'POLY_STEAM',playMode:'STEAM'});
+ for(const offer of ['single','polyglot','adventurer','premium'])assert.deepEqual(websiteRoute(session(offer,'direct')),{product:'POLY_ITCH',playMode:'DIRECT'});
+ for(const offer of ['polyglot','adventurer','premium'])assert.deepEqual(websiteRoute(session(offer)),{product:'POLY_STEAM',playMode:'STEAM'});
 });
 test('mobile orders never receive PC keys',()=>{
  for(const offer of ['mobile_monthly','mobile_permanent'])assert.deepEqual(websiteRoute(session(offer)),{mobileOnly:true});
