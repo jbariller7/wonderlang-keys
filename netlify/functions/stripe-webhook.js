@@ -999,7 +999,7 @@ exports.handler = async (event) => {
       if (!response.ok) return {statusCode:500,body:'Website entitlement processing should retry'};
     } catch {return {statusCode:500,body:'Website entitlement processing should retry'};}
   }
-  if(routing.stopBeforeFulfillment)return {statusCode:200,body:'VIP reservation handled separately; no game fulfillment'};
+  if(routing.stopBeforeFulfillment)return {statusCode:200,body:'Forwarded to account service; no separate key fulfillment'};
 
   if (
     stripeEvent.type !== 'checkout.session.completed' &&

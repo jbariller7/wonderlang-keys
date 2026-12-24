@@ -13,6 +13,7 @@ test('refunds and disputes reach the receiver for verified Stripe ownership clas
 test('upgrade checkout reaches the upgrade ledger without issuing a game key',()=>{
  for(const type of ['checkout.session.completed','checkout.session.async_payment_succeeded']){
   assert.deepEqual(forwardingPolicy(event(type,'wb-kickstarter-upgrade-v1')),{forward:true,stopBeforeFulfillment:true});
+  assert.deepEqual(forwardingPolicy(event(type,'classic-upgrade-v1')),{forward:true,stopBeforeFulfillment:true});
  }
  assert.deepEqual(forwardingPolicy(event('invoice.paid','wb-upgrade-final-installment')),{forward:true,stopBeforeFulfillment:false});
 });
